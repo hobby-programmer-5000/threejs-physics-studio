@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics, Optics, and Rendering Reference Audit for the 3D WebGL Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Tier 3 · Utilitarian / Deep Research · compact answer-first technical header · varied open-canvas section order (prose + Hill chart -> 8-planet ephemeris table -> water optics prose + spectral curve + constants table -> Rumford & 3DGS prose + comparison table -> numbered primary sources) · IBM Plex Sans + IBM Plex Mono · crisp gallery white #FFFFFF + deep charcoal #111827 + cobalt #0B4F8A / teal #0D5C56 · 0px radius · emphasis moment: headline · signature element: zero-JS CSS :target 5-language switcher · chart types: horizontal mutual-Hill bar chart + log-scale pure-water absorption curve */
+    :root {
+      --paper: #FFFFFF;
+      --ink: #111827;
+      --ink2: #1F2937;
+      --mute: #374151;
+      --hair: #D1D5DB;
+      --accent: #0B4F8A;
+      --accent-text: #0B4F8A;
+      --accent-2: #0D5C56;
+      --accent-2-text: #0D5C56;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .lang-target {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    [data-lang] { display: none; }
+    span[data-lang="en"] { display: inline; }
+    div[data-lang="en"], p[data-lang="en"] { display: block; }
+
+    #lang-ko:target ~ .doc [data-lang="en"],
+    #lang-ja:target ~ .doc [data-lang="en"],
+    #lang-zh:target ~ .doc [data-lang="en"],
+    #lang-es:target ~ .doc [data-lang="en"] { display: none; }
+
+    #lang-ko:target ~ .doc span[data-lang="ko"] { display: inline; }
+    #lang-ko:target ~ .doc div[data-lang="ko"],
+    #lang-ko:target ~ .doc p[data-lang="ko"] { display: block; }
+
+    #lang-ja:target ~ .doc span[data-lang="ja"] { display: inline; }
+    #lang-ja:target ~ .doc div[data-lang="ja"],
+    #lang-ja:target ~ .doc p[data-lang="ja"] { display: block; }
+
+    #lang-zh:target ~ .doc span[data-lang="zh"] { display: inline; }
+    #lang-zh:target ~ .doc div[data-lang="zh"],
+    #lang-zh:target ~ .doc p[data-lang="zh"] { display: block; }
+
+    #lang-es:target ~ .doc span[data-lang="es"] { display: inline; }
+    #lang-es:target ~ .doc div[data-lang="es"],
+    #lang-es:target ~ .doc p[data-lang="es"] { display: block; }
+
+    .doc {
+      padding: 52px clamp(24px, 10.4vw, 112px) 84px;
+    }
+
+    .lang-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--hair);
+      font-size: 13.5px;
+    }
+
+    .lang-nav a {
+      color: var(--mute);
+      text-decoration: none;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+    .lang-nav a:hover { color: var(--accent-text); }
+
+    .lang-nav a[href="#lang-en"] {
+      color: var(--accent-text);
+      font-weight: 700;
+      border-bottom-color: var(--accent-text);
+    }
+    #lang-ko:target ~ .doc .lang-nav a[href="#lang-en"],
+    #lang-ja:target ~ .doc .lang-nav a[href="#lang-en"],
+    #lang-zh:target ~ .doc .lang-nav a[href="#lang-en"],
+    #lang-es:target ~ .doc .lang-nav a[href="#lang-en"] {
+      color: var(--mute);
+      font-weight: 500;
+      border-bottom-color: transparent;
+    }
+    #lang-ko:target ~ .doc .lang-nav a[href="#lang-ko"],
+    #lang-ja:target ~ .doc .lang-nav a[href="#lang-ja"],
+    #lang-zh:target ~ .doc .lang-nav a[href="#lang-zh"],
+    #lang-es:target ~ .doc .lang-nav a[href="#lang-es"] {
+      color: var(--accent-text);
+      font-weight: 700;
+      border-bottom-color: var(--accent-text);
+    }
+
+    h1 {
+      font-size: clamp(30px, 3.2vw, 44px);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 14px 0;
+      max-width: 28ch;
+      text-wrap: balance;
+    }
+
+    .deck {
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink2);
+      max-width: 68ch;
+      margin: 0 0 18px 0;
+    }
+
+    .summary-line {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    .sec {
+      margin-top: 56px;
+      padding-top: 36px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .col-head { grid-column: 1 / 5; }
+    .col-body { grid-column: 5 / 13; }
+
+    h2 {
+      font-size: clamp(21px, 1.9vw, 26px);
+      line-height: 1.26;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 14px 0;
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-size: 17.5px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 24px 0 8px 0;
+    }
+
+    p {
+      margin: 0 0 14px 0;
+      color: var(--ink2);
+      max-width: 68ch;
+    }
+
+    blockquote.hist-quote {
+      margin: 18px 0 18px 0;
+      padding-left: 16px;
+      border-left: 2px solid var(--ink);
+      color: var(--ink2);
+      font-size: 15.5px;
+      max-width: 64ch;
+    }
+
+    a {
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    a:hover { color: var(--ink); }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    figure {
+      margin: 30px 0 24px 0;
+      width: 100%;
+    }
+
+    .fig-title {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 0 0 10px 0;
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--mute);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 22px 0 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mute);
+      padding: 9px 12px 9px 0;
+      border-bottom: 1.5px solid var(--ink);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px 10px 0;
+      border-bottom: 1px solid var(--hair);
+      color: var(--ink2);
+      vertical-align: top;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    ol.refs {
+      margin: 14px 0 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    ol.refs li {
+      position: relative;
+      padding: 9px 0 9px 36px;
+      border-bottom: 1px solid var(--hair);
+      font-size: 14px;
+      color: var(--ink2);
+      counter-increment: ref;
+    }
+    ol.refs li::before {
+      content: "[" counter(ref) "]";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mute);
+    }
+
+    @media (max-width: 880px) {
+      .col-head, .col-body { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <span id="lang-en" class="lang-target"></span>
+  <span id="lang-ko" class="lang-target"></span>
+  <span id="lang-ja" class="lang-target"></span>
+  <span id="lang-zh" class="lang-target"></span>
+  <span id="lang-es" class="lang-target"></span>
+
+  <main class="doc">
+    <nav class="lang-nav" aria-label="Language">
+      <a href="#lang-en">English</a>
+      <a href="#lang-ko">한국어</a>
+      <a href="#lang-ja">日本語</a>
+      <a href="#lang-zh">中文</a>
+      <a href="#lang-es">Español</a>
+    </nav>
+
+    <header>
+      <h1><span data-lang="en">Fact-Check of Physics, Optics, and Rendering References Used in the 3D WebGL Studio</span><span data-lang="ko">3D WebGL 스튜디오에 적용된 물리·광학·렌더링 참고 자료 팩트 체크</span><span data-lang="ja">3D WebGLスタジオに適用した物理・光学・レンダリング参照文献のファクトチェック</span><span data-lang="zh">3D WebGL 工作室所用物理、光学与渲染参考文献核查报告</span><span data-lang="es">Verificación de referencias de física, óptica y renderizado del estudio 3D WebGL</span></h1>
+      <div class="deck"><span data-lang="en">Technical audit (December 2026) comparing the constants, equations, and deliberate approximations in threejs_3d_studio.html against primary NASA, JPL, Optica, and SIGGRAPH sources.</span><span data-lang="ko">threejs_3d_studio.html 코드에 사용된 물리 상수, 수식, 그리고 실시간 렌더링을 위한 의도적 근사치를 NASA, JPL, Optica, SIGGRAPH 1차 자료와 대조한 기록입니다(2026년 12월 기준).</span><span data-lang="ja">threejs_3d_studio.html 内の物理定数、数式、およびリアルタイム描画のための近似処理を NASA・JPL・Optica・SIGGRAPH の一次資料と照合した技術監査記録です（2026年12月時点）。</span><span data-lang="zh">本报告（2026年12月）将 threejs_3d_studio.html 中的物理常数、数学公式及实时近似参数与 NASA、JPL、Optica 和 SIGGRAPH 原始文献逐项核对。</span><span data-lang="es">Auditoría técnica (diciembre de 2026) que contrasta las constantes, ecuaciones y aproximaciones de threejs_3d_studio.html con fuentes primarias de la NASA, JPL, Optica y SIGGRAPH.</span></div>
+      <div class="summary-line"><span data-lang="en">Audit result: four code values differed from primary literature or violated stability bounds. Saturn, Uranus, and Neptune eccentricities mixed epochs; compressed outer-planet radii (3.53 mutual Hill radii) caused a Saturn-Uranus collision at 2,210.4 days; omitting the 1PN relativistic potential term inflated reported energy drift from 0.00002% to 0.01139%; and the ocean wave preset coupled solver selection to slider amplitude. All four defects are corrected in the studio build.</span><span data-lang="ko">검증 결과, 코드 내 네 가지 항목에서 문헌치 불일치 또는 안정성 조건 위반이 확인되었습니다. 토성·천왕성·해왕성의 궤도 이심률 역기점 혼용, 목성–토성의 좁은 궤도 간격(상호 힐 반지름의 3.53배)으로 인한 2,210.4일 천왕성 충돌, 1PN 상대론적 퍼텐셜 누락으로 인한 에너지 오차 과대 집계(0.01139% 대 실제 0.00002%), 그리고 파고 슬라이더 값에 의존하던 해양 파동 분기 오류입니다. 네 항목 모두 현재 코드에서 수정 완료했습니다.</span><span data-lang="ja">検証の結果、コード内の4箇所で文献値との不一致または安定条件違反が確認されました。土星・天王星・海王星の軌道離心率の元期混在、木星–土星間の狭い軌道間隔（相互ヒル半径の3.53倍）による2,210.4日目の天王星衝突、1PN相対論ポテンシャル未計上によるエネルギー誤差の過大表示（0.01139% 対 実測 0.00002%）、および振幅スライダー値に依存していた海洋波分岐バグです。4件とも現在のビルドで修正済みです。</span><span data-lang="zh">核查发现四处代码参数偏离原始文献或违反稳定性条件：土星、天王星、海王星偏心率历元混用；外行星压缩间距过窄（仅 3.53 个相互希尔半径）导致第 2,210.4 天土星与天王星相撞；能量统计漏计 1PN 相对论势能项导致显示漂移虚高（0.01139% 对比修正后 0.00002%）；以及海浪求解器分支与波幅滑块耦合的逻辑缺陷。上述四项均已在当前版本中修复。</span><span data-lang="es">Resultado: cuatro parámetros diferían de la literatura o violaban límites de estabilidad: mezcla de épocas en las excentricidades exteriores, separación Júpiter-Saturno de 3.53 radios de Hill que causaba colisión con Urano el día 2,210.4, omisión del potencial 1PN que inflaba la deriva energética de 0.00002% a 0.01139%, y acoplamiento entre el selector de oleaje y la amplitud. Los cuatro fallos quedaron corregidos.</span></div>
+    </header>
+
+    <!-- SECTION 1 -->
+    <section class="sec">
+      <div class="grid-12">
+        <div class="col-head">
+          <h2><span data-lang="en">Jupiter-Saturn Spacing Below 3.6 Hill Radii Caused the Day-2,210 Uranus Collision</span><span data-lang="ko">목성–토성 간격이 3.6 힐 반지름 미만일 때 2,210일 천왕성 충돌이 발생했다</span><span data-lang="ja">木星–土星間隔が3.6ヒル半径未満だったため2,210日目の天王星衝突が発生した</span><span data-lang="zh">木土间距小于 3.6 个希尔半径导致了第 2,210 天的天王星碰撞</span><span data-lang="es">Una separación Júpiter-Saturno menor a 3.6 radios de Hill causó la colisión del día 2,210</span></h2>
+        </div>
+        <div class="col-body">
+          <p data-lang="en">The studio uses real planet-to-Sun mass ratios from the <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA Planetary Fact Sheet</a> (Jupiter <code>9.545 × 10⁻⁴ M_☉</code>, Saturn <code>2.856 × 10⁻⁴ M_☉</code>) but compresses semi-major axes so all eight planets fit inside one camera frustum. For two coplanar planets, <a href="https://arxiv.org/html/1309.6861v1" target="_blank" rel="noopener noreferrer">Gladman (1993)</a> proved that orbit crossing is prevented only when <code>Δ = (a₂ − a₁) / R_H &gt; 2√3 ≈ 3.46</code>, where <code>R_H = ((a₁ + a₂)/2)[(m₁ + m₂)/(3M_☉)]^(1/3)</code>. For systems with three or more planets, <a href="https://seti.ucla.edu/jlm/publications/FangMargot12.apj751.pps.pdf" target="_blank" rel="noopener noreferrer">Fang &amp; Margot (2012)</a> note that secular perturbations destabilize tightly packed orbits well above <code>3.46 R_H</code>. In our earlier code (<code>a_Jup = 33.0</code>, <code>a_Sat = 43.0</code>, <code>a_Ura = 52.5</code>), the Jupiter-Saturn gap was <code>3.53 R_H</code>. Jupiter's gravity raised Saturn's aphelion from <code>45.3</code> to <code>49.1</code> units and drove Saturn into Uranus at <code>2,210.4</code> days. A second test put Mars at <code>a = 20.0</code> and Jupiter at <code>a = 31.5</code> (period ratio <code>1.977</code>). That ratio placed Mars inside Jupiter's 2:1 Hecuba resonance (<a href="https://en.wikipedia.org/wiki/Kirkwood_gap" target="_blank" rel="noopener noreferrer">Kirkwood gap</a> at <code>3.279 AU</code>, alongside gaps at <code>2.065</code>, <code>2.502</code>, <code>2.825</code>, and <code>2.958 AU</code>). Mars then hit Earth at <code>1,551.6</code> days. Setting outer semi-major axes to <code>[34.5, 50.8, 67.0, 82.0]</code> keeps every giant pair above <code>5.10 R_H</code> and shifts all nine bodies to the zero-momentum barycenter.</p>
+          <p data-lang="ko">스튜디오는 <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA 행성 팩트시트</a>의 실제 태양 대비 질량비(목성 <code>9.545 × 10⁻⁴ M_☉</code>, 토성 <code>2.856 × 10⁻⁴ M_☉</code>)를 그대로 쓰면서, 8개 행성이 한 화면에 들어오도록 궤도 장반경만 축소합니다. <a href="https://arxiv.org/html/1309.6861v1" target="_blank" rel="noopener noreferrer">Gladman(1993)</a>에 따르면 두 행성이 궤도 교차를 피하기 위한 최소 조건은 상호 힐 반지름 <code>R_H = ((a₁ + a₂)/2)[(m₁ + m₂)/(3M_☉)]^(1/3)</code> 기준 <code>Δ = (a₂ − a₁)/R_H &gt; 2√3 ≈ 3.46</code>이며, 3체 이상 다중 행성계에서는 <a href="https://seti.ucla.edu/jlm/publications/FangMargot12.apj751.pps.pdf" target="_blank" rel="noopener noreferrer">Fang &amp; Margot(2012)</a>가 정리한 것처럼 영년 섭동 때문에 그보다 넓은 간격이 필요합니다. 기존 배치(<code>a_Jup = 33.0</code>, <code>a_Sat = 43.0</code>, <code>a_Ura = 52.5</code>)에서는 목성–토성 간격이 <code>3.53 R_H</code>에 그쳐 토성 원일점이 <code>45.3</code>에서 <code>49.1</code>까지 밀려났고 <code>2,210.4</code>일에 천왕성과 충돌했습니다. 또한 화성을 <code>a = 20.0</code>, 목성을 <code>a = 31.5</code>에 두었을 때는 공전 주기비가 <code>1.977</code>이 되어 화성이 목성의 2:1 헤쿠바 공명대(실제 소행성대 <a href="https://en.wikipedia.org/wiki/Kirkwood_gap" target="_blank" rel="noopener noreferrer">커크우드 간극</a>: <code>2.065</code>, <code>2.502</code>, <code>2.825</code>, <code>2.958</code>, <code>3.279 AU</code>)에 갇히면서 <code>1,551.6</code>일에 지구와 충돌했습니다. 외행성 반경을 <code>[34.5, 50.8, 67.0, 82.0]</code>으로 넓히고 전체 천체를 질량중심 좌표계로 맞춘 뒤 10,800일 적분에서 충돌이 완전히 사라졌습니다.</p>
+          <p data-lang="ja">本スタジオは <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA惑星ファクトシート</a>の実際の対太陽質量比（木星 <code>9.545 × 10⁻⁴ M_☉</code>、土星 <code>2.856 × 10⁻⁴ M_☉</code>）を維持したまま、8惑星が1画面に収まるよう軌道長半径のみを圧縮しています。<a href="https://arxiv.org/html/1309.6861v1" target="_blank" rel="noopener noreferrer">Gladman (1993)</a> による2惑星の軌道非交差条件は相互ヒル半径 <code>R_H</code> に対して <code>Δ = (a₂ − a₁)/R_H &gt; 2√3 ≈ 3.46</code> であり、3惑星以上の系では <a href="https://seti.ucla.edu/jlm/publications/FangMargot12.apj751.pps.pdf" target="_blank" rel="noopener noreferrer">Fang &amp; Margot (2012)</a> が示す通り永年摂動のためさらに広い間隔を要します。旧設定（<code>a_Jup = 33.0</code>, <code>a_Sat = 43.0</code>, <code>a_Ura = 52.5</code>）では木星–土星間が <code>3.53 R_H</code> しかなく、土星の遠日点が <code>45.3</code> から <code>49.1</code> へ上昇して <code>2,210.4</code> 日目に天王星と衝突しました。また火星 <code>a = 20.0</code>・木星 <code>a = 31.5</code> の試行では周期比が <code>1.977</code> となり、木星の2:1ヘクバ共鳴（<a href="https://en.wikipedia.org/wiki/Kirkwood_gap" target="_blank" rel="noopener noreferrer">カークウッドの間隙</a>：<code>2.065</code>, <code>2.502</code>, <code>2.825</code>, <code>2.958</code>, <code>3.279 AU</code>）に入って <code>1,551.6</code> 日目に地球と衝突しました。外惑星軌道を <code>[34.5, 50.8, 67.0, 82.0]</code> に広げ重心系へ変換した結果、全巨大惑星対で <code>5.10 R_H</code> 以上を確保しました。</p>
+          <p data-lang="zh">工作室保留了 <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA 行星数据表</a>中的真实行星与太阳质量比（木星 <code>9.545 × 10⁻⁴ M_☉</code>，土星 <code>2.856 × 10⁻⁴ M_☉</code>），仅压缩半长轴以便同屏显示八大行星。<a href="https://arxiv.org/html/1309.6861v1" target="_blank" rel="noopener noreferrer">Gladman (1993)</a> 证明双行星不发生轨道交叉的判据为 <code>Δ = (a₂ − a₁)/R_H &gt; 2√3 ≈ 3.46</code>；对于三体以上多行星系统，<a href="https://seti.ucla.edu/jlm/publications/FangMargot12.apj751.pps.pdf" target="_blank" rel="noopener noreferrer">Fang &amp; Margot (2012)</a> 指出长期摄动要求更大希尔间距。旧代码（<code>a_Jup = 33.0</code>, <code>a_Sat = 43.0</code>, <code>a_Ura = 52.5</code>）中木土间距仅为 <code>3.53 R_H</code>，木星引力将土星远日点从 <code>45.3</code> 推高至 <code>49.1</code>，在第 <code>2,210.4</code> 天撞上天王星。另一组将火星置于 <code>20.0</code>、木星置于 <code>31.5</code> 的测试产生 <code>1.977</code> 的周期比，使火星落入木星 2:1 赫库芭共振区（<a href="https://en.wikipedia.org/wiki/Kirkwood_gap" target="_blank" rel="noopener noreferrer">柯克伍德空隙</a>位于 <code>2.065</code>、<code>2.502</code>、<code>2.825</code>、<code>2.958</code> 与 <code>3.279 AU</code>），在第 <code>1,551.6</code> 天撞击地球。将外行星调整至 <code>[34.5, 50.8, 67.0, 82.0]</code> 并移至零动量质心系后，所有巨行星对均超过 <code>5.10 R_H</code>。</p>
+          <p data-lang="es">El estudio conserva las razones reales de masa planeta-Sol de la <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">Hoja de Datos Planetarios de la NASA</a> (Júpiter <code>9.545 × 10⁻⁴ M_☉</code>, Saturno <code>2.856 × 10⁻⁴ M_☉</code>) pero comprime los semiejes mayores para encuadrar ocho planetas. Según <a href="https://arxiv.org/html/1309.6861v1" target="_blank" rel="noopener noreferrer">Gladman (1993)</a>, dos planetas evitan cruzar órbitas cuando <code>Δ = (a₂ − a₁)/R_H &gt; 2√3 ≈ 3.46</code>; con más planetas, <a href="https://seti.ucla.edu/jlm/publications/FangMargot12.apj751.pps.pdf" target="_blank" rel="noopener noreferrer">Fang y Margot (2012)</a> muestran que las perturbaciones seculares exigen mayor margen. En el ajuste previo (<code>a_Jup = 33.0</code>, <code>a_Sat = 43.0</code>, <code>a_Ura = 52.5</code>), el par Júpiter-Saturno tenía <code>3.53 R_H</code>, elevando el afelio de Saturno de <code>45.3</code> a <code>49.1</code> hasta chocar con Urano el día <code>2,210.4</code>. Situar a Marte en <code>20.0</code> y a Júpiter en <code>31.5</code> daba una razón de periodos de <code>1.977</code>, dentro de la resonancia 2:1 de Hécuba (<a href="https://en.wikipedia.org/wiki/Kirkwood_gap" target="_blank" rel="noopener noreferrer">huecos de Kirkwood</a> en <code>2.065</code>, <code>2.502</code>, <code>2.825</code>, <code>2.958</code> y <code>3.279 UA</code>). Fijar <code>[34.5, 50.8, 67.0, 82.0]</code> en el baricentro exacto eleva cada par gigante sobre <code>5.10 R_H</code>.</p>
+
+          <p data-lang="en">Orbits are advanced with Haruo Yoshida's 1990 fourth-order symplectic integrator (<a href="https://gist.github.com/aktau/9195266" target="_blank" rel="noopener noreferrer">Whysong &amp; Gray C implementation</a>). Using <code>2^(1/3) = 1.2599210498948732</code>, the substeps use <code>x₁ = 1/(2 − 2^(1/3)) = 1.3512071919596578</code> and <code>x₀ = −2^(1/3)/(2 − 2^(1/3)) = −1.7024143839193153</code> across three force evaluations per step, cutting trajectory error 16-fold whenever step count doubles. The force loop adds a 1PN Schwarzschild correction <code>a_1PN = 3GM L² / (c² r⁴)</code> (<a href="https://arxiv.org/html/1809.02296v1" target="_blank" rel="noopener noreferrer">Walters 2018</a>: solar <code>r_s = 2GM_☉/c² = 2.95 km</code>, producing Mercury's <code>≈43″/century</code> precession over <code>415.2</code> orbits/century; scaled in code to <code>c⁻² = 1 / 1,500,000</code> so precession is observable at interactive time scales). Adding the matching potential <code>U_1PN = −GMmL²/(c²r³)</code> to total energy reduced HUD drift from <code>0.01139%</code> to <code>0.00002%</code>. Solar limb darkening uses the quadratic law <code>I(μ)/I(1) = 1 − 0.47(1 − μ) − 0.23(1 − μ)²</code> (<a href="https://arxiv.org/abs/2110.15131" target="_blank" rel="noopener noreferrer">Morello &amp; Chiavassa 2021</a>), and the sky dome transforms J2000 <a href="https://en.wikipedia.org/wiki/Galactic_coordinate_system" target="_blank" rel="noopener noreferrer">IAU Galactic coordinates</a> (North Galactic Pole <code>12h 51.4m, +27.13°</code>; radio source Sgr A* at <code>17h 45m 40.04s, −29° 00′ 28.1″</code>, which sits <code>0.07°</code> from the 1958 IAU origin <code>17h 45.6m, −28.94°</code>).</p>
+          <p data-lang="ko">시간 적분에는 요시다 하루오(1990)의 4차 심플렉틱 적분기(<a href="https://gist.github.com/aktau/9195266" target="_blank" rel="noopener noreferrer">Whysong &amp; Gray C 코드</a>)를 사용합니다. <code>2^(1/3) = 1.2599210498948732</code>에서 유도된 <code>x₁ = 1.3512071919596578</code>, <code>x₀ = −1.7024143839193153</code> 계수로 스텝당 3회만 힘을 계산하며, 스텝 수를 두 배로 늘릴 때 오차가 16분의 1로 줄어듭니다. 중력 루프에는 슈바르츠실트 계량의 1PN 근일점 세차 가속도 <code>a_1PN = 3GM L² / (c² r⁴)</code>(<a href="https://arxiv.org/html/1809.02296v1" target="_blank" rel="noopener noreferrer">Walters 2018</a>: 태양 <code>r_s = 2.95 km</code>, 수성 1세기 <code>415.2</code>회 공전 기준 <code>약 43″/세기</code>; 코드에서는 실시간 관찰을 위해 <code>c⁻² = 1 / 1,500,000</code>으로 축척 조정)가 포함됩니다. 이에 대응하는 퍼텐셜 <code>U_1PN = −GMmL²/(c²r³)</code>을 에너지 집계에 추가해 HUD 에너지 오차를 <code>0.01139%</code>에서 <code>0.00002%</code>로 바로잡았습니다. 태양 주연감광은 이차식 <code>1 − 0.47(1 − μ) − 0.23(1 − μ)²</code>(<a href="https://arxiv.org/abs/2110.15131" target="_blank" rel="noopener noreferrer">Morello &amp; Chiavassa 2021</a>)을 적용했고, 은하수 배경은 J2000 <a href="https://en.wikipedia.org/wiki/Galactic_coordinate_system" target="_blank" rel="noopener noreferrer">IAU 은하 좌표계</a>(은하 북극 <code>12h 51.4m, +27.13°</code>; 전파원 Sgr A*는 <code>17h 45m 40.04s, −29° 00′ 28.1″</code>로 1958년 IAU 원점 <code>−28.94°</code>와 <code>0.07°</code> 차이)를 따릅니다.</p>
+          <p data-lang="ja">時間積分には吉田春夫（1990年）の4次シンプレクティック法（<a href="https://gist.github.com/aktau/9195266" target="_blank" rel="noopener noreferrer">Whysong &amp; Gray C実装</a>）を用いています。<code>x₁ = 1.3512071919596578</code> と <code>x₀ = −1.7024143839193153</code> により1ステップ3回の力計算で済み、分割数を倍にすると誤差は1/16になります。重力計算にはシュヴァルツシルト計量の1PN近日点移動項 <code>a_1PN = 3GM L² / (c² r⁴)</code>（<a href="https://arxiv.org/html/1809.02296v1" target="_blank" rel="noopener noreferrer">Walters 2018</a>：太陽 <code>r_s = 2.95 km</code>、水星の1世紀 <code>415.2</code> 公転で <code>約43秒角/世紀</code>；コード内では視認性のため <code>c⁻² = 1 / 1,500,000</code> に設定）を加えています。対応するポテンシャル <code>U_1PN = −GMmL²/(c²r³)</code> を全エネルギーに加算したことで、HUD上の誤差は <code>0.01139%</code> から <code>0.00002%</code> に下がりました。太陽周辺減光は二次式（<a href="https://arxiv.org/abs/2110.15131" target="_blank" rel="noopener noreferrer">Morello &amp; Chiavassa 2021</a>）、天の川ドームはJ2000 <a href="https://en.wikipedia.org/wiki/Galactic_coordinate_system" target="_blank" rel="noopener noreferrer">IAU銀河座標系</a>（銀河北極 <code>12h 51.4m, +27.13°</code>；いて座A*は1958年IAU原点 <code>−28.94°</code> から <code>0.07°</code> 離れて位置）に基づきます。</p>
+          <p data-lang="zh">轨道积分采用吉田春夫（1990）四阶辛算法（<a href="https://gist.github.com/aktau/9195266" target="_blank" rel="noopener noreferrer">Whysong &amp; Gray C 实现</a>），系数 <code>x₁ = 1.3512071919596578</code>、<code>x₀ = −1.7024143839193153</code> 每步仅做 3 次力求值，步数加倍时误差缩小 16 倍。引力循环包含 1PN 史瓦西进动项 <code>a_1PN = 3GM L² / (c² r⁴)</code>（<a href="https://arxiv.org/html/1809.02296v1" target="_blank" rel="noopener noreferrer">Walters 2018</a>：太阳 <code>r_s = 2.95 km</code>，水星每世纪 <code>415.2</code> 圈对应 <code>≈43 角秒/世纪</code>；代码中取 <code>c⁻² = 1 / 1,500,000</code> 以便交互观察）。在总能量中补入对应势能 <code>U_1PN = −GMmL²/(c²r³)</code> 后，HUD 能量漂移由 <code>0.01139%</code> 降至 <code>0.00002%</code>。太阳临边昏暗采用二次定律（<a href="https://arxiv.org/abs/2110.15131" target="_blank" rel="noopener noreferrer">Morello &amp; Chiavassa 2021</a>），银河天球采用 J2000 <a href="https://en.wikipedia.org/wiki/Galactic_coordinate_system" target="_blank" rel="noopener noreferrer">IAU 银道坐标系</a>（银道北极 <code>12h 51.4m, +27.13°</code>；人马座 A* 与 1958 年 IAU 原点相差 <code>0.07°</code>）。</p>
+          <p data-lang="es">Las órbitas se integran con el método simpléctico de cuarto orden de Haruo Yoshida (1990; <a href="https://gist.github.com/aktau/9195266" target="_blank" rel="noopener noreferrer">código C de Whysong y Gray</a>), cuyos pesos <code>x₁ = 1.3512071919596578</code> y <code>x₀ = −1.7024143839193153</code> usan tres evaluaciones de fuerza por paso y dividen el error por 16 al duplicar pasos. La gravedad añade el término 1PN de Schwarzschild <code>a_1PN = 3GM L² / (c² r⁴)</code> (<a href="https://arxiv.org/html/1809.02296v1" target="_blank" rel="noopener noreferrer">Walters 2018</a>: <code>r_s = 2.95 km</code>, <code>≈43″/siglo</code> en Mercurio; escalado a <code>c⁻² = 1 / 1,500,000</code> en el visor). Sumar <code>U_1PN = −GMmL²/(c²r³)</code> a la energía total redujo la deriva de <code>0.01139%</code> a <code>0.00002%</code>. El limbo solar usa la ley cuadrática (<a href="https://arxiv.org/abs/2110.15131" target="_blank" rel="noopener noreferrer">Morello y Chiavassa 2021</a>) y el cielo usa <a href="https://en.wikipedia.org/wiki/Galactic_coordinate_system" target="_blank" rel="noopener noreferrer">coordenadas galácticas J2000 de la UAI</a> (Polo Norte <code>12h 51.4m, +27.13°</code>; Sgr A* desplazado <code>0.07°</code> del origen de 1958).</p>
+        </div>
+      </div>
+
+      <figure>
+        <div class="fig-title"><span data-lang="en">Widening outer-planet spacing from 3.53 R_H to 5.10+ R_H stops the day-2,210 Uranus collision</span><span data-lang="ko">외행성 간격을 3.53 R_H에서 5.10 R_H 이상으로 넓혀 2,210일 천왕성 충돌을 해결했다</span><span data-lang="ja">外惑星間隔を 3.53 R_H から 5.10 R_H 以上へ拡大し2,210日目の天王星衝突を解消した</span><span data-lang="zh">将外行星间距从 3.53 R_H 扩大至 5.10 R_H 以上消除了第 2,210 天的天王星碰撞</span><span data-lang="es">Ampliar el espaciado exterior de 3.53 R_H a más de 5.10 R_H evita la colisión del día 2,210</span></div>
+        <svg viewBox="0 0 700 426" width="100%" role="img" aria-label="Mutual Hill separation before and after orbital spacing fix">
+  <rect x="158" y="12" width="12" height="12" fill="#9CA3AF" />
+  <text x="176" y="23" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#374151">Before fix (collides at day 2,210)</text>
+  <rect x="404" y="12" width="12" height="12" fill="#0B4F8A" />
+  <text x="422" y="23" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0B4F8A">After fix (0 collisions, 10,800 d)</text>
+  <line x1="158" y1="78" x2="598" y2="78" stroke="#D1D5DB" stroke-width="1" />
+  <line x1="158" y1="368" x2="598" y2="368" stroke="#6B7280" stroke-width="1.2" />
+  <line x1="158.0" y1="78" x2="158.0" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="158.0" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">0</text><line x1="220.9" y1="78" x2="220.9" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="220.9" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">2</text><line x1="283.7" y1="78" x2="283.7" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="283.7" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">4</text><line x1="346.6" y1="78" x2="346.6" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="346.6" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">6</text><line x1="409.4" y1="78" x2="409.4" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="409.4" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">8</text><line x1="472.3" y1="78" x2="472.3" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="472.3" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">10</text><line x1="535.1" y1="78" x2="535.1" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="535.1" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">12</text><line x1="598.0" y1="78" x2="598.0" y2="368" stroke="#E5E7EB" stroke-width="1" /><text x="598.0" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">14</text>
+  <text x="378.0" y="414" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#374151">Mutual Hill separation Δ = (a₂ − a₁) / R_H</text>
+  <line x1="266.9" y1="68" x2="266.9" y2="368" stroke="#991B1B" stroke-width="1.4" stroke-dasharray="5,4" />
+  <text x="260.9" y="60" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#991B1B">2√3 = 3.46 (Gladman 1993)</text>
+  <line x1="315.1" y1="68" x2="315.1" y2="368" stroke="#0D5C56" stroke-width="1.4" stroke-dasharray="3,3" />
+  <text x="321.1" y="60" text-anchor="start" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0D5C56">5.0 R_H target</text>
+  
+      <text x="146" y="124" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#111827">Mars - Jupiter</text>
+      <rect x="158" y="102" width="194.2" height="14" fill="#9CA3AF" />
+      <text x="360.2" y="113" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">6.18 R_H</text>
+      <rect x="158" y="122" width="271.2" height="15" fill="#0B4F8A" />
+      <text x="437.2" y="134" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0B4F8A">8.63 R_H</text>
+    
+      <text x="146" y="190" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#111827">Jupiter - Saturn</text>
+      <rect x="158" y="168" width="111.0" height="14" fill="#9CA3AF" />
+      <text x="277.0" y="179" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">3.53 R_H</text>
+      <rect x="158" y="188" width="161.2" height="15" fill="#0B4F8A" />
+      <text x="327.2" y="200" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0B4F8A">5.13 R_H</text>
+    
+      <text x="146" y="256" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#111827">Saturn - Uranus</text>
+      <rect x="158" y="234" width="130.6" height="14" fill="#9CA3AF" />
+      <text x="296.6" y="245" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">4.15 R_H</text>
+      <rect x="158" y="254" width="180.5" height="15" fill="#0B4F8A" />
+      <text x="346.5" y="266" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0B4F8A">5.74 R_H</text>
+    
+      <text x="146" y="322" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#111827">Uranus - Neptune</text>
+      <rect x="158" y="300" width="156.8" height="14" fill="#9CA3AF" />
+      <text x="322.8" y="311" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">4.99 R_H</text>
+      <rect x="158" y="320" width="199.9" height="15" fill="#0B4F8A" />
+      <text x="365.9" y="332" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0B4F8A">6.36 R_H</text>
+    
+</svg>
+        <figcaption><span data-lang="en">Mutual Hill separation Δ = (a₂ − a₁) / R_H calculated from NASA planet masses (M_☉ = 1,988,500 × 10²⁴ kg) compared against Gladman's (1993) 3.46 two-planet bound.</span><span data-lang="ko">NASA 행성 질량비로부터 산출한 인접 행성 쌍의 상호 힐 간격 Δ = (a₂ − a₁)/R_H와 Gladman(1993) 2체 한계(3.46) 비교.</span><span data-lang="ja">NASA惑星質量比から算出した隣接惑星ペアの相互ヒル間隔 Δ = (a₂ − a₁)/R_H と Gladman (1993) の2体限界 3.46 の比較。</span><span data-lang="zh">由 NASA 行星质量比计算的相邻行星对相互希尔间距 Δ = (a₂ − a₁)/R_H 与 Gladman (1993) 双行星极限 3.46 对比。</span><span data-lang="es">Separación mutua de Hill Δ = (a₂ − a₁)/R_H calculada con masas de la NASA frente al límite de 3.46 de Gladman (1993).</span></figcaption>
+      </figure>
+
+      <!-- TABLE 1: 8-PLANET EPHEMERIS -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-lang="en">Planet</span><span data-lang="ko">행성</span><span data-lang="ja">惑星</span><span data-lang="zh">行星</span><span data-lang="es">Planeta</span></th>
+              <th class="num"><span data-lang="en">Mass (10²⁴ kg)</span><span data-lang="ko">질량 (10²⁴ kg)</span><span data-lang="ja">質量 (10²⁴ kg)</span><span data-lang="zh">质量 (10²⁴ kg)</span><span data-lang="es">Masa (10²⁴ kg)</span></th>
+              <th class="num"><span data-lang="en">Real a (AU)</span><span data-lang="ko">실제 a (AU)</span><span data-lang="ja">実軌道 a (AU)</span><span data-lang="zh">真实 a (AU)</span><span data-lang="es">a Real (UA)</span></th>
+              <th class="num"><span data-lang="en">Studio a</span><span data-lang="ko">스튜디오 a</span><span data-lang="ja">スタジオ a</span><span data-lang="zh">工作室 a</span><span data-lang="es">a Estudio</span></th>
+              <th class="num"><span data-lang="en">NASA Mean e</span><span data-lang="ko">NASA 평균 e</span><span data-lang="ja">NASA平均 e</span><span data-lang="zh">NASA均值 e</span><span data-lang="es">e Media NASA</span></th>
+              <th class="num"><span data-lang="en">JPL J2000 e₀</span><span data-lang="ko">JPL J2000 e₀</span><span data-lang="ja">JPL J2000 e₀</span><span data-lang="zh">JPL J2000 e₀</span><span data-lang="es">e₀ J2000 JPL</span></th>
+              <th class="num"><span data-lang="en">Obliquity (°)</span><span data-lang="ko">자전축 기울기 (°)</span><span data-lang="ja">自転軸傾斜 (°)</span><span data-lang="zh">自转轴倾角 (°)</span><span data-lang="es">Oblicuidad (°)</span></th>
+              <th><span data-lang="en">Source</span><span data-lang="ko">출처</span><span data-lang="ja">出典</span><span data-lang="zh">来源</span><span data-lang="es">Fuente</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-lang="en">Mercury</span><span data-lang="ko">수성</span><span data-lang="ja">水星</span><span data-lang="zh">水星</span><span data-lang="es">Mercurio</span></td>
+              <td class="num">0.330</td><td class="num">0.3871</td><td class="num">6.8</td><td class="num">0.206</td><td class="num">0.2056</td><td class="num">0.034</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Venus (retrograde)</span><span data-lang="ko">금성 (역자전)</span><span data-lang="ja">金星 (逆行自転)</span><span data-lang="zh">金星 (逆向自转)</span><span data-lang="es">Venus (retrógrado)</span></td>
+              <td class="num">4.87</td><td class="num">0.7233</td><td class="num">10.4</td><td class="num">0.007</td><td class="num">0.0068</td><td class="num">177.4</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html" target="_blank" rel="noopener noreferrer">NASA Notes</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Earth</span><span data-lang="ko">지구</span><span data-lang="ja">地球</span><span data-lang="zh">地球</span><span data-lang="es">Tierra</span></td>
+              <td class="num">5.97</td><td class="num">1.0000</td><td class="num">14.2</td><td class="num">0.017</td><td class="num">0.0167</td><td class="num">23.4</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Mars</span><span data-lang="ko">화성</span><span data-lang="ja">火星</span><span data-lang="zh">火星</span><span data-lang="es">Marte</span></td>
+              <td class="num">0.642</td><td class="num">1.5237</td><td class="num">18.8</td><td class="num">0.094</td><td class="num">0.0934</td><td class="num">25.2</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Jupiter</span><span data-lang="ko">목성</span><span data-lang="ja">木星</span><span data-lang="zh">木星</span><span data-lang="es">Júpiter</span></td>
+              <td class="num">1898</td><td class="num">5.2029</td><td class="num">34.5</td><td class="num">0.049</td><td class="num">0.0484</td><td class="num">3.1</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Saturn</span><span data-lang="ko">토성</span><span data-lang="ja">土星</span><span data-lang="zh">土星</span><span data-lang="es">Saturno</span></td>
+              <td class="num">568</td><td class="num">9.5367</td><td class="num">50.8</td><td class="num">0.052</td><td class="num">0.0539</td><td class="num">26.7</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Uranus</span><span data-lang="ko">천왕성</span><span data-lang="ja">天王星</span><span data-lang="zh">天王星</span><span data-lang="es">Urano</span></td>
+              <td class="num">86.8</td><td class="num">19.1892</td><td class="num">67.0</td><td class="num">0.047</td><td class="num">0.0473</td><td class="num">97.8</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html" target="_blank" rel="noopener noreferrer">NASA Notes</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Neptune</span><span data-lang="ko">해왕성</span><span data-lang="ja">海王星</span><span data-lang="zh">海王星</span><span data-lang="es">Neptuno</span></td>
+              <td class="num">102</td><td class="num">30.0699</td><td class="num">82.0</td><td class="num">0.010</td><td class="num">0.0086</td><td class="num">28.3</td>
+              <td><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">JPL</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="sec">
+      <div class="grid-12">
+        <div class="col-head">
+          <h2><span data-lang="en">Pure Water Absorbs 700 nm Red Light 141 Times Faster Than 418 nm Violet-Blue Light</span><span data-lang="ko">순수한 물의 700 nm 적색광 흡수율은 418 nm 청자색광의 141배다</span><span data-lang="ja">純水の700 nm赤色光吸収係数は418 nm青紫光の141倍に達する</span><span data-lang="zh">纯水对 700 nm 红光的吸收系数是 418 nm 蓝紫光的 141 倍</span><span data-lang="es">El agua pura absorbe la luz roja de 700 nm 141 veces más rápido que la de 418 nm</span></h2>
+        </div>
+        <div class="col-body">
+          <p data-lang="en">Primary pure-water absorption papers disagree slightly near 420 nm depending on experimental method and water temperature. Using a Spectralon integrating cavity absorption meter (ICAM) at <code>22 °C</code>, <a href="https://opg.optica.org/abstract.cfm?uri=ao-36-33-8710" target="_blank" rel="noopener noreferrer">Pope &amp; Fry (1997)</a> measured a minimum of <code>0.0044 ± 0.0006 m⁻¹</code> at <code>418 nm</code> (<code>0.00442 m⁻¹</code> at <code>417.5 nm</code> in Table 3) and <code>0.624 ± 0.006 m⁻¹</code> at <code>700 nm</code>. Using photothermal deflection spectroscopy at <code>25 °C</code>, <a href="https://pubmed.ncbi.nlm.nih.gov/18264419/" target="_blank" rel="noopener noreferrer">Sogandares &amp; Fry (1997)</a> reported <code>0.0062 ± 0.0006 m⁻¹</code> at <code>420 nm</code>. <a href="https://opg.optica.org/ao/viewmedia.cfm?uri=ao-55-25-7163&seq=0" target="_blank" rel="noopener noreferrer">Mason et al. (2016)</a> and the <a href="https://www.oceanopticsbook.info/view/absorption/absorption-by-oceanic-constituents" target="_blank" rel="noopener noreferrer">Ocean Optics Web Book</a> note that Spectralon reflectivity drops below <code>420 nm</code>. True UV-violet absorption is even lower, while the <code>440</code> to <code>700 nm</code> curve holds. Our creek basin is only <code>1.72 m</code> deep. Pure-water values alone would attenuate vertical red light by just <code>44%</code>, so the shader uses RGB coefficients <code>[0.24, 0.048, 0.032]</code> to include natural dissolved organic tint.</p>
+          <p data-lang="ko">순수한 물의 청색 구간 최소 흡수 계수는 측정 방식과 수온에 따라 문헌 간 소폭의 차이가 있습니다. <a href="https://opg.optica.org/abstract.cfm?uri=ao-36-33-8710" target="_blank" rel="noopener noreferrer">Pope &amp; Fry(1997)</a>는 <code>22 °C</code> Spectralon 적분 공동 흡수계(ICAM)로 <code>418 nm</code>에서 최소치 <code>0.0044 ± 0.0006 m⁻¹</code>(Table 3의 <code>417.5 nm</code> 값 <code>0.00442 m⁻¹</code>)와 <code>700 nm</code>에서 <code>0.624 ± 0.006 m⁻¹</code>를 측정했습니다. 반면 <a href="https://pubmed.ncbi.nlm.nih.gov/18264419/" target="_blank" rel="noopener noreferrer">Sogandares &amp; Fry(1997)</a>는 <code>25 °C</code> 광열 편향 분광법으로 <code>420 nm</code>에서 <code>0.0062 ± 0.0006 m⁻¹</code>를 보고했습니다. 이후 흄드 실리카 공동을 쓴 <a href="https://opg.optica.org/ao/viewmedia.cfm?uri=ao-55-25-7163&seq=0" target="_blank" rel="noopener noreferrer">Mason 등(2016)</a>과 <a href="https://www.oceanopticsbook.info/view/absorption/absorption-by-oceanic-constituents" target="_blank" rel="noopener noreferrer">Ocean Optics Web Book</a>은 <code>420 nm</code> 이하에서 Spectralon 반사율이 낮아져 자외선 쪽 실제 흡수율은 더 낮으며, <code>440~700 nm</code> 구간은 Pope &amp; Fry 값과 일치함을 확인했습니다. 스튜디오의 시냇물 수조 깊이는 <code>1.72 m</code>이므로 순수 물 계수만 적용하면 적색 감쇠가 약할 수 있어, 자연 하천의 용존 유기물(CDOM) 색감을 반영해 셰이더 RGB 감쇠 계수를 <code>[0.24, 0.048, 0.032]</code>로 설정했습니다.</p>
+          <p data-lang="ja">純水の青色域における最小吸収係数は、測定法と水温によって文献間でわずかに異なります。<a href="https://opg.optica.org/abstract.cfm?uri=ao-36-33-8710" target="_blank" rel="noopener noreferrer">Pope &amp; Fry (1997)</a> は <code>22 °C</code> のSpectralon積分球吸収計（ICAM）で <code>418 nm</code> にて <code>0.0044 ± 0.0006 m⁻¹</code>（Table 3の <code>417.5 nm</code> 値は <code>0.00442 m⁻¹</code>）、<code>700 nm</code> にて <code>0.624 ± 0.006 m⁻¹</code> を記録しました。一方、<a href="https://pubmed.ncbi.nlm.nih.gov/18264419/" target="_blank" rel="noopener noreferrer">Sogandares &amp; Fry (1997)</a> は <code>25 °C</code> の光熱偏向分光法で <code>420 nm</code> にて <code>0.0062 ± 0.0006 m⁻¹</code> を報告しています。後続の <a href="https://opg.optica.org/ao/viewmedia.cfm?uri=ao-55-25-7163&seq=0" target="_blank" rel="noopener noreferrer">Mason et al. (2016)</a> と <a href="https://www.oceanopticsbook.info/view/absorption/absorption-by-oceanic-constituents" target="_blank" rel="noopener noreferrer">Ocean Optics Web Book</a> は、<code>420 nm</code> 未満ではSpectralonの反射率低下により実吸収がさらに低いこと、<code>440–700 nm</code> ではPope &amp; Fry値と一致することを示しています。スタジオの渓流水深は <code>1.72 m</code> と浅いため、自然河川の溶存有機物（CDOM）による着色を再現するようシェーダーのRGB減衰係数を <code>[0.24, 0.048, 0.032]</code> に調整しています。</p>
+          <p data-lang="zh">纯水在 420 nm 附近的吸收极小值因测量手段和水温不同而存在细微差异。<a href="https://opg.optica.org/abstract.cfm?uri=ao-36-33-8710" target="_blank" rel="noopener noreferrer">Pope &amp; Fry (1997)</a> 在 <code>22 °C</code> 下使用 Spectralon 积分腔吸收仪（ICAM）测得 <code>418 nm</code> 极小值为 <code>0.0044 ± 0.0006 m⁻¹</code>（表 3 中 <code>417.5 nm</code> 为 <code>0.00442 m⁻¹</code>），<code>700 nm</code> 处升至 <code>0.624 ± 0.006 m⁻¹</code>；<a href="https://pubmed.ncbi.nlm.nih.gov/18264419/" target="_blank" rel="noopener noreferrer">Sogandares &amp; Fry (1997)</a> 在 <code>25 °C</code> 下用光热偏转法测得 <code>420 nm</code> 处为 <code>0.0062 ± 0.0006 m⁻¹</code>。随后 <a href="https://opg.optica.org/ao/viewmedia.cfm?uri=ao-55-25-7163&seq=0" target="_blank" rel="noopener noreferrer">Mason 等人 (2016)</a> 与 <a href="https://www.oceanopticsbook.info/view/absorption/absorption-by-oceanic-constituents" target="_blank" rel="noopener noreferrer">Ocean Optics Web Book</a> 指出，<code>420 nm</code> 以下 Spectralon 漫反射率下降使近紫外读数略偏高，而 <code>440–700 nm</code> 区间与 Pope &amp; Fry 一致。由于工作室溪流池深仅 <code>1.72 m</code>，着色器将 RGB 衰减设为 <code>[0.24, 0.048, 0.032]</code> 以模拟天然溪水中有色溶解有机物（CDOM）的浅水色调。</p>
+          <p data-lang="es">Los artículos primarios sobre absorción del agua pura difieren ligeramente cerca de 420 nm según el método y la temperatura. Con una cavidad integradora de Spectralon (ICAM) a <code>22 °C</code>, <a href="https://opg.optica.org/abstract.cfm?uri=ao-36-33-8710" target="_blank" rel="noopener noreferrer">Pope y Fry (1997)</a> midieron <code>0.0044 ± 0.0006 m⁻¹</code> a <code>418 nm</code> (<code>0.00442 m⁻¹</code> a <code>417.5 nm</code>) y <code>0.624 ± 0.006 m⁻¹</code> a <code>700 nm</code>. Con deflexión fototérmica a <code>25 °C</code>, <a href="https://pubmed.ncbi.nlm.nih.gov/18264419/" target="_blank" rel="noopener noreferrer">Sogandares y Fry (1997)</a> reportaron <code>0.0062 ± 0.0006 m⁻¹</code> a <code>420 nm</code>. <a href="https://opg.optica.org/ao/viewmedia.cfm?uri=ao-55-25-7163&seq=0" target="_blank" rel="noopener noreferrer">Mason et al. (2016)</a> y el <a href="https://www.oceanopticsbook.info/view/absorption/absorption-by-oceanic-constituents" target="_blank" rel="noopener noreferrer">Ocean Optics Web Book</a> señalan que la reflectividad del Spectralon cae bajo <code>420 nm</code>, pero confirman los datos entre <code>440</code> y <code>700 nm</code>. Como la poza del estudio mide <code>1.72 m</code> de profundidad, el shader ajusta la atenuación RGB a <code>[0.24, 0.048, 0.032]</code> para representar agua natural con materia orgánica disuelta.</p>
+
+          <p data-lang="en">Surface reflection uses <a href="https://wiki.jmonkeyengine.org/docs/3.8/tutorials/_attachments/Schlick94.pdf" target="_blank" rel="noopener noreferrer">Schlick's (1994) Fresnel formula</a> <code>F(θ) = F₀ + (1 − F₀)(1 − cos θ)⁵</code> with air-water refractive index <code>n = 1.333</code>, giving <code>F₀ = ((1 − 1.333)/(1 + 1.333))² = 0.02037</code> (<code>0.0204</code> in GLSL). Ocean swell uses <a href="https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2002.pdf" target="_blank" rel="noopener noreferrer">Tessendorf's (2001, Eq. 15)</a> finite-depth dispersion relation <code>ω²(k) = gk tanh(kD)</code> at <code>g = 9.81 m/s²</code> and <code>D = 18 m</code>. Interactive creek ripples solve the 2D explicit 5-point wave PDE <code>u^(n+1) = 2u^n − u^(n−1) + c²∇²u^n</code>, keeping slider phase speed <code>c ≤ 0.48</code> safely below the 2D Courant stability limit <code>1/√2 ≈ 0.7071</code>.</p>
+          <p data-lang="ko">수면 반사에는 물 굴절률 <code>n = 1.333</code>에서 유도된 <code>F₀ = ((1 − 1.333)/(1 + 1.333))² = 0.02037</code>(코드값 <code>0.0204</code>)과 <a href="https://wiki.jmonkeyengine.org/docs/3.8/tutorials/_attachments/Schlick94.pdf" target="_blank" rel="noopener noreferrer">Schlick(1994) 프레넬 식</a> <code>F(θ) = F₀ + (1 − F₀)(1 − cos θ)⁵</code>를 적용했습니다. 해양 너울 모드는 <a href="https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2002.pdf" target="_blank" rel="noopener noreferrer">Tessendorf(2001, 식 15)</a>의 유한 수심 분산식 <code>ω²(k) = gk tanh(kD)</code>(<code>g = 9.81 m/s²</code>, <code>D = 18 m</code>)를 따르며, 시냇물 파문 모드는 2차원 5점 양해법 파동 방정식의 쿠랑 안정 한계(<code>1/√2 ≈ 0.7071</code>) 아래인 <code>c ≤ 0.48</code> 구간에서 적분합니다.</p>
+          <p data-lang="ja">水面反射には水の屈折率 <code>n = 1.333</code> から得られる <code>F₀ = 0.02037</code>（GLSL内 <code>0.0204</code>）を用いた <a href="https://wiki.jmonkeyengine.org/docs/3.8/tutorials/_attachments/Schlick94.pdf" target="_blank" rel="noopener noreferrer">Schlick (1994) のフレネル式</a>を適用しました。海洋うねりは <a href="https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2002.pdf" target="_blank" rel="noopener noreferrer">Tessendorf (2001, 式15)</a> の有限水深分散関係 <code>ω²(k) = gk tanh(kD)</code>（<code>g = 9.81 m/s²</code>, <code>D = 18 m</code>）に従い、2D波動PDEは2次元クーラン安定限界 <code>1/√2 ≈ 0.7071</code> 未満の <code>c ≤ 0.48</code> で計算します。</p>
+          <p data-lang="zh">水面反射采用折射率 <code>n = 1.333</code> 对应的 <code>F₀ = 0.02037</code>（代码中取 <code>0.0204</code>）及 <a href="https://wiki.jmonkeyengine.org/docs/3.8/tutorials/_attachments/Schlick94.pdf" target="_blank" rel="noopener noreferrer">Schlick (1994) 菲涅耳公式</a>。海洋涌浪采用 <a href="https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2002.pdf" target="_blank" rel="noopener noreferrer">Tessendorf (2001, 式 15)</a> 的有限水深色散关系 <code>ω²(k) = gk tanh(kD)</code>（<code>g = 9.81 m/s²</code>，<code>D = 18 m</code>）；二维显式五点波动方程则将波速限制在库朗稳定界 <code>1/√2 ≈ 0.7071</code> 以下的 <code>c ≤ 0.48</code>。</p>
+          <p data-lang="es">La reflexión superficial aplica la <a href="https://wiki.jmonkeyengine.org/docs/3.8/tutorials/_attachments/Schlick94.pdf" target="_blank" rel="noopener noreferrer">fórmula de Fresnel de Schlick (1994)</a> con <code>n = 1.333</code> y <code>F₀ = 0.02037</code> (<code>0.0204</code> en GLSL). El oleaje oceánico sigue la dispersión de fondo finito de <a href="https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2002.pdf" target="_blank" rel="noopener noreferrer">Tessendorf (2001, Ec. 15)</a> <code>ω²(k) = gk tanh(kD)</code> (<code>g = 9.81 m/s²</code>, <code>D = 18 m</code>), y la EDP 2D mantiene <code>c ≤ 0.48</code>, bajo el límite de Courant <code>1/√2 ≈ 0.7071</code>.</p>
+        </div>
+      </div>
+
+      <figure>
+        <div class="fig-title"><span data-lang="en">Pure-water absorption rises from 0.00442 m⁻¹ at 417.5 nm to 0.624 m⁻¹ at 700 nm</span><span data-lang="ko">순수 물 흡수 계수는 417.5 nm의 0.00442 m⁻¹에서 700 nm의 0.624 m⁻¹로 상승한다</span><span data-lang="ja">純水の吸収係数は 417.5 nm の 0.00442 m⁻¹ から 700 nm の 0.624 m⁻¹ まで上昇する</span><span data-lang="zh">纯水吸收系数从 417.5 nm 处的 0.00442 m⁻¹ 上升至 700 nm 处的 0.624 m⁻¹</span><span data-lang="es">La absorción del agua pura sube de 0.00442 m⁻¹ a 417.5 nm hasta 0.624 m⁻¹ a 700 nm</span></div>
+        <svg viewBox="0 0 700 392" width="100%" role="img" aria-label="Pure water absorption coefficient from 380 to 700 nm">
+  <line x1="88" y1="306.1" x2="620" y2="306.1" stroke="#E5E7EB" stroke-width="1" /><text x="78" y="310.1" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">0.005</text><line x1="88" y1="271.1" x2="620" y2="271.1" stroke="#E5E7EB" stroke-width="1" /><text x="78" y="275.1" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">0.01</text><line x1="88" y1="189.6" x2="620" y2="189.6" stroke="#E5E7EB" stroke-width="1" /><text x="78" y="193.6" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">0.05</text><line x1="88" y1="154.5" x2="620" y2="154.5" stroke="#E5E7EB" stroke-width="1" /><text x="78" y="158.5" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">0.10</text><line x1="88" y1="73.1" x2="620" y2="73.1" stroke="#E5E7EB" stroke-width="1" /><text x="78" y="77.1" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">0.50</text><line x1="88" y1="38.0" x2="620" y2="38.0" stroke="#E5E7EB" stroke-width="1" /><text x="78" y="42.0" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">1.00</text>
+  <line x1="88.0" y1="38" x2="88.0" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="88.0" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">380</text><line x1="154.5" y1="38" x2="154.5" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="154.5" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">420</text><line x1="221.0" y1="38" x2="221.0" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="221.0" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">460</text><line x1="287.5" y1="38" x2="287.5" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="287.5" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">500</text><line x1="354.0" y1="38" x2="354.0" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="354.0" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">540</text><line x1="420.5" y1="38" x2="420.5" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="420.5" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">580</text><line x1="487.0" y1="38" x2="487.0" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="487.0" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">620</text><line x1="553.5" y1="38" x2="553.5" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="553.5" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">660</text><line x1="620.0" y1="38" x2="620.0" y2="332" stroke="#F3F4F6" stroke-width="1" /><text x="620.0" y="354" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">700</text>
+  <line x1="88" y1="332" x2="620" y2="332" stroke="#6B7280" stroke-width="1.2" />
+  <line x1="88" y1="38" x2="88" y2="332" stroke="#6B7280" stroke-width="1.2" />
+  <text x="354.0" y="380" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#374151">Wavelength λ (nm)</text>
+  <text x="22" y="185.0" text-anchor="middle" transform="rotate(-90 22 185.0)" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#374151">Absorption a_w (m⁻¹, log10)</text>
+  <polyline points="88.0,264.6 104.6,279.2 121.2,291.9 137.9,309.0 150.3,312.4 154.5,311.0 171.1,306.7 187.8,294.1 204.4,275.2 221.0,272.1 237.6,268.1 254.2,259.0 270.9,250.5 287.5,235.0 304.1,211.4 320.8,199.8 337.4,196.8 354.0,192.3 370.6,183.4 387.2,178.8 403.9,172.9 420.5,160.1 437.1,139.3 453.8,114.1 470.4,105.3 487.0,103.2 503.6,100.4 520.2,97.1 536.9,92.6 553.5,83.1 570.1,79.7 586.8,76.8 603.4,71.5 620.0,61.9" fill="none" stroke="#0B4F8A" stroke-width="2.4" stroke-linejoin="round" />
+  <circle cx="150.3" cy="312.4" r="4.2" fill="#0B4F8A" />
+  <line x1="150.3" y1="312.4" x2="184.3" y2="330.4" stroke="#0B4F8A" stroke-width="1.1" />
+  <text x="190.3" y="334.4" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0B4F8A">Pope &amp; Fry (1997): 0.0044 m⁻¹ at 418 nm</text>
+  <circle cx="154.5" cy="295.3" r="4.2" fill="#0D5C56" />
+  <line x1="154.5" y1="295.3" x2="182.5" y2="273.3" stroke="#0D5C56" stroke-width="1.1" />
+  <text x="188.5" y="277.3" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0D5C56">Sogandares &amp; Fry (1997): 0.0062 m⁻¹ at 420 nm</text>
+  <circle cx="620.0" cy="61.9" r="4.2" fill="#991B1B" />
+  <text x="610.0" y="51.9" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#991B1B">700 nm: 0.624 m⁻¹</text>
+</svg>
+        <figcaption><span data-lang="en">Measured pure-water absorption a_w(λ) (m⁻¹, log10 axis) from Pope & Fry (1997) Table 3 (22 °C ICAM) and the 420 nm minimum from Sogandares & Fry (1997, 25 °C).</span><span data-lang="ko">Pope & Fry(1997) Table 3(22 °C ICAM) 실측치와 Sogandares & Fry(1997, 25 °C) 420 nm 최소치 비교(단위 m⁻¹, 상용로그 축).</span><span data-lang="ja">Pope & Fry (1997) Table 3（22 °C ICAM）の実測値と Sogandares & Fry (1997, 25 °C) の 420 nm 最小値（単位 m⁻¹、常用対数軸）。</span><span data-lang="zh">Pope & Fry (1997) 表 3（22 °C ICAM）实测值与 Sogandares & Fry (1997, 25 °C) 420 nm 极小值对比（单位 m⁻¹，对数轴）。</span><span data-lang="es">Datos medidos a_w(λ) (m⁻¹, eje log10) de la Tabla 3 de Pope y Fry (1997, 22 °C) frente al mínimo de Sogandares y Fry (1997, 25 °C).</span></figcaption>
+      </figure>
+
+      <!-- TABLE 2: VERIFIED CONSTANTS & APPROXIMATIONS -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-lang="en">Parameter / Equation</span><span data-lang="ko">물리량 및 수식</span><span data-lang="ja">パラメータ・数式</span><span data-lang="zh">参数与公式</span><span data-lang="es">Parámetro / Ecuación</span></th>
+              <th><span data-lang="en">Literature Value</span><span data-lang="ko">1차 문헌 값</span><span data-lang="ja">文献値</span><span data-lang="zh">文献值</span><span data-lang="es">Valor en Literatura</span></th>
+              <th><span data-lang="en">Studio Implementation</span><span data-lang="ko">스튜디오 구현값</span><span data-lang="ja">スタジオ実装値</span><span data-lang="zh">工作室实现值</span><span data-lang="es">Valor en Estudio</span></th>
+              <th><span data-lang="en">Reference</span><span data-lang="ko">출처</span><span data-lang="ja">出典</span><span data-lang="zh">来源</span><span data-lang="es">Fuente</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Yoshida 4th-order weights (x₁, x₀)</td>
+              <td><code>1.3512071919596578</code>, <code>−1.7024143839193153</code></td>
+              <td>Exact 16-digit match (3 force evals/substep)</td>
+              <td><a href="https://gist.github.com/aktau/9195266" target="_blank" rel="noopener noreferrer">Yoshida (1990)</a></td>
+            </tr>
+            <tr>
+              <td>1PN Schwarzschild term (r_s)</td>
+              <td><code>2GM_☉/c² = 2.95 km</code> (<code>≈43″/cy</code> Mercury)</td>
+              <td>Form <code>3GML²/(c²r⁴)</code> kept; <code>c⁻² = 1/1.5×10⁶</code> scaled</td>
+              <td><a href="https://arxiv.org/html/1809.02296v1" target="_blank" rel="noopener noreferrer">Walters (2018)</a></td>
+            </tr>
+            <tr>
+              <td>Kirkwood main-belt gaps</td>
+              <td><code>2.065, 2.502, 2.825, 2.958, 3.279 AU</code></td>
+              <td><code>2.502</code> (3:1), <code>2.825</code> (5:2), <code>2.958</code> (7:3), <code>3.279</code> (2:1)</td>
+              <td><a href="https://en.wikipedia.org/wiki/Kirkwood_gap" target="_blank" rel="noopener noreferrer">Minton &amp; Malhotra (2009)</a></td>
+            </tr>
+            <tr>
+              <td>Air-water Fresnel F₀ (n = 1.333)</td>
+              <td><code>((1 − 1.333)/(1 + 1.333))² = 0.02037</code></td>
+              <td><code>0.0204 + 0.9796(1 − cos θ)⁵</code></td>
+              <td><a href="https://wiki.jmonkeyengine.org/docs/3.8/tutorials/_attachments/Schlick94.pdf" target="_blank" rel="noopener noreferrer">Schlick (1994)</a></td>
+            </tr>
+            <tr>
+              <td>Pure-water absorption (418 vs 700 nm)</td>
+              <td><code>0.0044 ± 0.0006 m⁻¹</code> vs <code>0.624 ± 0.006 m⁻¹</code></td>
+              <td>RGB <code>[0.24, 0.048, 0.032]</code> scaled for <code>1.72 m</code> creek</td>
+              <td><a href="https://opg.optica.org/abstract.cfm?uri=ao-36-33-8710" target="_blank" rel="noopener noreferrer">Pope &amp; Fry (1997)</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="sec">
+      <div class="grid-12">
+        <div class="col-head">
+          <h2><span data-lang="en">Shallow Rumford Covings, 26-Step Raymarching, and Procedural Meshes vs. 3D Gaussian Splats</span><span data-lang="ko">럼퍼드 화실 구조·26단계 레이마칭 및 3D 가우시안 스플래팅과의 비교</span><span data-lang="ja">ラムフォード火室構造・26ステップレイマーチングと3D Gaussian Splattingの比較</span><span data-lang="zh">伦福德炉膛几何、26 步光线步进及与 3D 高斯泼溅的对比</span><span data-lang="es">Caja Rumford, raymarching de 26 pasos y comparación con 3D Gaussian Splatting</span></h2>
+        </div>
+        <div class="col-body">
+          <p data-lang="en">The interior fireplace models a recessed <code>0.60 m</code> firebrick chamber based on <a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">Count Rumford's (Benjamin Thompson, 1796 and 1798)</a> masonry design: a tall, shallow firebox with angled side covings reflects infrared heat into the room, while a brick smoke shelf and streamlined throat accelerate upward draft.</p>
+          <p data-lang="ko">실내 벽난로는 <a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">럼퍼드 백작(벤저민 톰슨, 1796·1798)</a>의 벽돌 화실 설계를 참고해 깊이 <code>0.60 m</code>의 얕고 높은 챔버와 사선 측면 벽(covings)으로 복사열을 실내 쪽으로 반사하도록 모델링했습니다.</p>
+          <p data-lang="ja">室内の暖炉は <a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">ラムフォード伯（ベンジャミン・トンプソン、1796・1798年）</a>の設計に基づき、奥行 <code>0.60 m</code> の浅く背の高い火室と斜め側壁（covings）で赤外放射を室内へ反射する構造としています。</p>
+          <p data-lang="zh">室内壁炉参考 <a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">伦福德伯爵（本杰明·汤普森，1796、1798）</a>的砌体设计，建为 <code>0.60 m</code> 浅深高挑耐火砖腔体，通过斜向侧壁将辐射热投向室内。</p>
+          <p data-lang="es">La chimenea interior modela una cámara de ladrillo refractario de <code>0.60 m</code> basada en el diseño del <a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">conde Rumford (1796 y 1798)</a>: caja alta y poco profunda con paredes oblicuas que reflejan calor hacia la sala.</p>
+
+          <blockquote class="hist-quote">
+            “rounded off the breast” ... “remove those local hindrances which forcibly prevent the smoke from following its natural tendency to go up the chimney...”
+            <br /><span>Count Rumford (1796), quoted in <a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">Rumford fireplace</a></span>
+          </blockquote>
+
+          <p data-lang="en">To replace flat 2D flame sprites, the hearth shader marches 26 steps front-to-back through a <code>0.48 × 0.80 × 1.16 m</code> box, testing a four-capsule signed distance field (<code>logsSDF &lt; 0</code>) so flames are occluded behind the split-oak logs and accumulating step opacity <code>1 − exp(−16 ρ Δs)</code>. We also evaluated <a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">Kerbl et al.'s (2023) 3D Gaussian Splatting</a> (anisotropic 3D covariance optimization reaching <code>≥ 30 FPS</code> at <code>1080p</code>) and <a href="https://arxiv.org/abs/2308.09713" target="_blank" rel="noopener noreferrer">Luiten et al.'s (2023) Dynamic 3D Gaussians</a> (<code>200k–300k</code> Gaussians per scene with 6-DOF tracking) as visual references for room lighting. Gaussian splats bake lighting into spherical harmonics and require tens to hundreds of megabytes of external point-cloud files. A single-file editor (<code>373 KB</code>) that supports furniture dragging, 2048-pixel shadow maps, and day-to-night relighting instead requires procedural meshes with <code>3</code> shared PBR shader keys.</p>
+          <p data-lang="ko">평면 2D 화염 스프라이트 대신 <code>0.48 × 0.80 × 1.16 m</code> 영역을 26단계로 레이마칭하며, 4개 캡슐 거리 함수(<code>logsSDF &lt; 0</code>)로 참나무 장작 뒤편 불꽃을 가리고 구간 불투명도 <code>1 − exp(−16 ρ Δs)</code>를 누적합니다. 또한 실내 실사 레퍼런스로 검토한 <a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">Kerbl 등(2023)의 3D Gaussian Splatting</a>(<code>1080p</code>에서 <code>30 FPS</code> 이상)과 <a href="https://arxiv.org/abs/2308.09713" target="_blank" rel="noopener noreferrer">Luiten 등(2023)의 Dynamic 3D Gaussians</a>(장면당 <code>20만~30만</code> 가우시안 6-DOF 추적)는 조명이 구면 조화 계수에 고정되어 있고 수십~수백 MB의 외부 포인트 파일이 필요합니다. 따라서 가구 배치 변경, 2048픽셀 그림자 갱신, 낮/밤 조명 전환을 단일 파일(<code>373 KB</code>)에서 처리하기 위해 3개의 PBR 셰이더 프로그램 키를 공유하는 절차적 메시 방식을 채택했습니다.</p>
+          <p data-lang="ja">平面的な2Dスプライトを廃し、<code>0.48 × 0.80 × 1.16 m</code> の領域を26ステップでレイマーチングして4本のカプセル距離関数（<code>logsSDF &lt; 0</code>）で薪による遮蔽を判定し、不透明度 <code>1 − exp(−16 ρ Δs)</code> を積算しています。室内表現の比較対象とした <a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">Kerbl et al. (2023) の 3D Gaussian Splatting</a>（<code>1080p</code> で <code>30 FPS</code> 以上）および <a href="https://arxiv.org/abs/2308.09713" target="_blank" rel="noopener noreferrer">Luiten et al. (2023) の Dynamic 3D Gaussians</a>（1シーン <code>20万〜30万</code> ガウシアン）は、照明が球面調和係数に固定され数十〜数百MBの外部データを要します。家具移動や2048pxシャドウ更新、昼夜切替を単一HTML（<code>373 KB</code>）で動かすため、3つのPBRプログラムキーを共有するプロシージャルメッシュ方式を採用しました。</p>
+          <p data-lang="zh">为替代 2D 火焰贴片，壁炉着色器在 <code>0.48 × 0.80 × 1.16 m</code> 盒体内执行 26 步光线步进，用四胶囊距离场（<code>logsSDF &lt; 0</code>）计算木柴遮挡并累加不透明度 <code>1 − exp(−16 ρ Δs)</code>。作为室内光照参考的 <a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">Kerbl 等人 (2023) 3D Gaussian Splatting</a>（<code>1080p</code> 下 <code>≥ 30 FPS</code>）与 <a href="https://arxiv.org/abs/2308.09713" target="_blank" rel="noopener noreferrer">Luiten 等人 (2023) Dynamic 3D Gaussians</a>（每场景 <code>20万–30万</code> 个高斯）将光照固定在球谐系数中，且需数十至数百 MB 外部文件。为在 <code>373 KB</code> 单文件中支持拖动家具、实时更新 2048 像素阴影及切换昼夜光源，工作室采用共享 3 个 PBR 着色器键的程序化网格方案。</p>
+          <p data-lang="es">Para sustituir los sprites 2D, el shader recorre 26 pasos en una caja de <code>0.48 × 0.80 × 1.16 m</code>, evalúa cuatro cápsulas SDF (<code>logsSDF &lt; 0</code>) tras los troncos y acumula opacidad <code>1 − exp(−16 ρ Δs)</code>. Frente a <a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">3D Gaussian Splatting de Kerbl et al. (2023)</a> (<code>≥ 30 FPS</code> a <code>1080p</code>) y <a href="https://arxiv.org/abs/2308.09713" target="_blank" rel="noopener noreferrer">Dynamic 3D Gaussians de Luiten et al. (2023)</a> (<code>200k–300k</code> gaussianas por escena), que fijan la luz en armónicos esféricos y requieren decenas o cientos de megabytes externos, un editor de archivo único (<code>373 KB</code>) con arrastre de muebles, sombras de 2048 px y cambio día/noche requiere mallas procedimentales con 3 claves PBR compartidas.</p>
+        </div>
+      </div>
+
+      <!-- TABLE 3: 3DGS VS PROCEDURAL PBR -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-lang="en">Method</span><span data-lang="ko">방식</span><span data-lang="ja">手法</span><span data-lang="zh">方法</span><span data-lang="es">Método</span></th>
+              <th><span data-lang="en">Representation & Frame Rate</span><span data-lang="ko">표현 구조 및 프레임레이트</span><span data-lang="ja">表現構造・フレームレート</span><span data-lang="zh">表示结构与帧率</span><span data-lang="es">Representación y FPS</span></th>
+              <th><span data-lang="en">Relighting & Scene Editing</span><span data-lang="ko">재조명 및 가구 편집</span><span data-lang="ja">再照明・家具編集</span><span data-lang="zh">重打光与家具编辑</span><span data-lang="es">Reiluminación y Edición</span></th>
+              <th class="num"><span data-lang="en">Asset Size</span><span data-lang="ko">파일 크기</span><span data-lang="ja">データ容量</span><span data-lang="zh">文件体积</span><span data-lang="es">Tamaño</span></th>
+              <th><span data-lang="en">Source</span><span data-lang="ko">출처</span><span data-lang="ja">出典</span><span data-lang="zh">来源</span><span data-lang="es">Fuente</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>3D Gaussian Splatting</td>
+              <td>Anisotropic 3D Gaussians + SH (<code>≥ 30 FPS</code> @ 1080p)</td>
+              <td><span data-lang="en">Baked lighting; static scene geometry</span><span data-lang="ko">조명 고정; 정적 촬영 형상</span><span data-lang="ja">照明ベイク済；静的ジオメトリ</span><span data-lang="zh">烘焙光照；静态几何</span><span data-lang="es">Luz horneada; geometría fija</span></td>
+              <td class="num">50–500 MB</td>
+              <td><a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">Kerbl et al. (2023)</a></td>
+            </tr>
+            <tr>
+              <td>Dynamic 3D Gaussians</td>
+              <td><code>200k–300k</code> persistent Gaussians, 6-DOF tracking</td>
+              <td><span data-lang="en">Recorded 4D motion playback; fixed capture lighting</span><span data-lang="ko">촬영된 4D 동작 재생; 촬영 시 광원 고정</span><span data-lang="ja">記録済み4D再生；撮影時照明で固定</span><span data-lang="zh">录制 4D 运动回放；固定采集光照</span><span data-lang="es">Reproducción 4D grabada; luz fija</span></td>
+              <td class="num">&gt;100 MB</td>
+              <td><a href="https://arxiv.org/abs/2308.09713" target="_blank" rel="noopener noreferrer">Luiten et al. (2023)</a></td>
+            </tr>
+            <tr>
+              <td>Studio Procedural WebGL 1.0</td>
+              <td>3 PBR program keys + 26-step raymarched fire (<code>60 FPS</code>)</td>
+              <td><span data-lang="en">Live Day/Night relighting, 2048px shadows, AABB drag</span><span data-lang="ko">실시간 낮/밤 전환, 2048px 그림자, 가구 드래그</span><span data-lang="ja">昼夜切替・2048px影・AABB家具移動</span><span data-lang="zh">实时昼夜切换、2048px 阴影、碰撞拖拽</span><span data-lang="es">Cambio Día/Noche, sombras 2048px, arrastre AABB</span></td>
+              <td class="num">0.37 MB</td>
+              <td><a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">Rumford (1796)</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REFERENCES -->
+    <section class="sec">
+      <h2><span data-lang="en">References</span><span data-lang="ko">참고 문헌</span><span data-lang="ja">参考文献</span><span data-lang="zh">参考文献</span><span data-lang="es">Referencias</span></h2>
+      <ol class="refs">
+        <li>Williams, D. R. (2026). <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">Planetary Fact Sheet - Metric</a> and <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html" target="_blank" rel="noopener noreferrer">Planetary Fact Sheet Notes</a>. NASA Goddard Space Flight Center.</li>
+        <li>Standish, E. M., &amp; Williams, J. G. (1992). <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener noreferrer">Approximate Positions of the Planets (Table 1, J2000)</a>. NASA JPL Solar System Dynamics.</li>
+        <li>Yoshida, H. (1990). Construction of higher order symplectic integrators, <em>Physics Letters A</em> 150(5-7), 262-268; C implementation by Whysong, D., &amp; Gray, B. (2013), <a href="https://gist.github.com/aktau/9195266" target="_blank" rel="noopener noreferrer">symp.c</a>.</li>
+        <li>Walters, S. J. (2018). <a href="https://arxiv.org/html/1809.02296v1" target="_blank" rel="noopener noreferrer">A simple exact series representation for relativistic perihelion advance</a>. <em>arXiv:1809.02296v1</em>.</li>
+        <li>Gladman, B. (1993). Dynamics of systems of two close planets, <em>Icarus</em> 106, 247; summarized in Giuppone et al. (2013), <a href="https://arxiv.org/html/1309.6861v1" target="_blank" rel="noopener noreferrer">arXiv:1309.6861v1</a>, and Fang, J., &amp; Margot, J.-L. (2012), <a href="https://seti.ucla.edu/jlm/publications/FangMargot12.apj751.pps.pdf" target="_blank" rel="noopener noreferrer">ApJ 751, 23</a>.</li>
+        <li>Kirkwood, D. (1866) &amp; Minton, D. A., &amp; Malhotra, R. (2009), <a href="https://en.wikipedia.org/wiki/Kirkwood_gap" target="_blank" rel="noopener noreferrer">Kirkwood gap</a>; IAU 1958/J2000 coordinates and Sgr A* offset in <a href="https://en.wikipedia.org/wiki/Galactic_coordinate_system" target="_blank" rel="noopener noreferrer">Galactic coordinate system</a>.</li>
+        <li>Morello, G., &amp; Chiavassa, A. (2021). <a href="https://arxiv.org/abs/2110.15131" target="_blank" rel="noopener noreferrer">A shortcut to calculate SPAM limb-darkening coefficients</a>. <em>RNAAS</em> 5, 247 (<em>arXiv:2110.15131</em>).</li>
+        <li>Pope, R. M., &amp; Fry, E. S. (1997). <a href="https://opg.optica.org/abstract.cfm?uri=ao-36-33-8710" target="_blank" rel="noopener noreferrer">Absorption spectrum (380-700 nm) of pure water. II. Integrating cavity measurements</a>. <em>Applied Optics</em> 36(33), 8710-8723.</li>
+        <li>Sogandares, F. M., &amp; Fry, E. S. (1997). <a href="https://pubmed.ncbi.nlm.nih.gov/18264419/" target="_blank" rel="noopener noreferrer">Absorption spectrum (340-640 nm) of pure water. I. Photothermal measurements</a>, <em>Applied Optics</em> 36(33), 8699-8709; Mason, J. D., et al. (2016), <a href="https://opg.optica.org/ao/viewmedia.cfm?uri=ao-55-25-7163&seq=0" target="_blank" rel="noopener noreferrer">Applied Optics 55(25), 7163-7172</a>; Roesler, C. (2021), <a href="https://www.oceanopticsbook.info/view/absorption/absorption-by-oceanic-constituents" target="_blank" rel="noopener noreferrer">Ocean Optics Web Book</a>.</li>
+        <li>Tessendorf, J. (2001/2002). <a href="https://jtessen.people.clemson.edu/reports/papers_files/coursenotes2002.pdf" target="_blank" rel="noopener noreferrer">Simulating Ocean Water</a>; Schlick, C. (1994), <a href="https://wiki.jmonkeyengine.org/docs/3.8/tutorials/_attachments/Schlick94.pdf" target="_blank" rel="noopener noreferrer">An Inexpensive BRDF Model for Physically-Based Rendering</a>, <em>Computer Graphics Forum</em> 13(3), 233-246.</li>
+        <li>Thompson, B. [Count Rumford] (1796, 1798). <em>Chimney Fireplaces</em>, documented in <a href="https://en.wikipedia.org/wiki/Rumford_fireplace" target="_blank" rel="noopener noreferrer">Rumford fireplace</a>.</li>
+        <li>Kerbl, B., et al. (2023). <a href="https://arxiv.org/abs/2308.04079" target="_blank" rel="noopener noreferrer">3D Gaussian Splatting for Real-Time Radiance Field Rendering</a>, <em>ACM TOG</em> 42(4); Luiten, J., et al. (2023), <a href="https://arxiv.org/abs/2308.09713" target="_blank" rel="noopener noreferrer">Dynamic 3D Gaussians</a> (<em>arXiv:2308.09713</em>).</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
